@@ -45,7 +45,7 @@ export function ApiKeyField({ ai }: { ai: AiSettingsModel }) {
           <FieldDescription id={ids.keyHelp}>
             {ai.savedKeyHint ? (
               <>Saved key ending in {ai.savedKeyHint}. Leave this empty to keep it.</>
-            ) : (
+            ) : ai.spec.keysUrl ? (
               <Button
                 asChild
                 variant="link"
@@ -60,6 +60,8 @@ export function ApiKeyField({ ai }: { ai: AiSettingsModel }) {
                   Get your API key from {ai.spec.label}
                 </Link>
               </Button>
+            ) : (
+              <>Paste your {ai.spec.label} API key.</>
             )}
           </FieldDescription>
           <FieldError

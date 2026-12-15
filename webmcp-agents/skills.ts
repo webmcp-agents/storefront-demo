@@ -16,5 +16,5 @@ export const shippingSkill = defineSkill({
   ].join('\n'),
 })
 
-/** Every skill /api/chat offers. */
+/** Every skill /api/agents offers. */
 export const skills = [shippingSkill]

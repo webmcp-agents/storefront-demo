@@ -2,9 +2,12 @@
 
 import type { CartLine } from '@/lib/data/types'
 import { useCartStore } from '@/lib/stores/cart'
-import type { ChatRestoreSnapshot } from '@webmcp-agents/chat'
+import type { AgentChatProps } from '@webmcp-agents/client/chat'
 import { useRouter } from 'next/navigation'
 import { useCallback } from 'react'
+
+/** A restore point the chat hands to `applySnapshot`: the page's URL and the app state `getSnapshot` saved. */
+type ChatRestoreSnapshot = Parameters<NonNullable<AgentChatProps['applySnapshot']>>[0]
 
 /** What the chat saves with each message the shopper sends: the cart as it was then. */
 type ShopSnapshot = { cart: CartLine[] }

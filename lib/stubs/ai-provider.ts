@@ -21,3 +21,9 @@ export const createMistral = missing('@ai-sdk/mistral')
 export const createXai = missing('@ai-sdk/xai')
 /** Stand-in for `@openrouter/ai-sdk-provider`: throws when called. */
 export const createOpenRouter = missing('@openrouter/ai-sdk-provider')
+/** Stand-in for `@ai-sdk/groq`: throws when called. */
+export const createGroq = missing('@ai-sdk/groq')
+/** Stand-in for `@ai-sdk/deepgram` (hosted dictation and read-aloud): throws when called. */
+export const createDeepgram = missing('@ai-sdk/deepgram')
+/** Stand-in for `@ai-sdk/elevenlabs` (hosted dictation and read-aloud): throws when called. */
+export const createElevenLabs = missing('@ai-sdk/elevenlabs')

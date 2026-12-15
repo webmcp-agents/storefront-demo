@@ -1,4 +1,4 @@
-import { getLocation, getPage, getTime, goBack, goTo, scrollTo, setTheme } from '@webmcp-agents/tools'
+import { getLocation, getPage, getTime, goBack, goTo, scrollTo, setTheme } from '@webmcp-agents/client/tools'
 import { navigate } from '@/lib/navigate'
 import { getTheme, setTheme as applyTheme } from '@/lib/theme'
 import { clearFilters } from './clear-filters'

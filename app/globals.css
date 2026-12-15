@@ -372,7 +372,7 @@ input[type="number"] {
 
 /* A reload with the docked chat open (lib/chat-restore.ts): the page is docked before the first paint, this holds the
    panel's place until <AgentChat> mounts, and the panel appears in place instead of sliding in. Colours match the
-   panel's own in @webmcp-agents/chat/chat.css. */
+   panel's own in @webmcp-agents/client/chat.css. */
 html[data-wa-chat-restoring] body::before {
   content: "";
   position: fixed;

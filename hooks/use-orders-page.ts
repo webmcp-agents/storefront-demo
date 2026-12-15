@@ -22,7 +22,7 @@ import { showOrderFilters, useOrderFiltersStore } from '@/lib/stores/filters'
 import { getOrder, reorderItems, useOrders } from '@/lib/stores/orders'
 import { whenElement } from '@/lib/when-element'
 import { WebToolError } from '@webmcp-agents/core'
-import { useWebTool } from '@webmcp-agents/react'
+import { useWebTool } from '@webmcp-agents/client/react'
 import { useMemo } from 'react'
 import { z } from 'zod'
 

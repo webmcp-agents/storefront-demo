@@ -1,10 +1,10 @@
 /**
- * A crude per-visitor cap for the paid voice endpoints (/api/transcribe, /api/speech, /api/realtime). Every phrase,
- * sentence and realtime session is a provider call on the server's key, so each route refuses a visitor past its cap.
+ * A crude per-visitor cap for the paid voice features (/api/agents/transcribe, /speech, /realtime). Every phrase,
+ * sentence and realtime session is a provider call on the server's key, so each feature refuses a visitor past its cap.
  * In memory: it resets when the server (or the Worker isolate) restarts. Use a real store before relying on it.
  *
  * @param limit - Requests one visitor may make before getting 429.
- * @returns A `guard` for the chat package's voice handlers: GETs (status checks) always pass.
+ * @returns A check for the agent server's `before` hook: GETs always pass.
  */
 export function perVisitorLimit(limit: number) {
   const counts = new Map<string, number>()

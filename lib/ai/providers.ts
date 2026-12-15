@@ -52,6 +52,17 @@ export const AI_PROVIDERS = [
       { id: 'deepseek-v4-pro', label: 'DeepSeek V4 Pro' },
     ],
   },
+  {
+    id: 'humain',
+    label: 'HUMAIN',
+    keyPlaceholder: 'Your HUMAIN Node API key',
+    // A HUMAIN Node key sees its own list of models: these are the common ones, "Custom model ID" takes any other
+    // (GET https://api.node.humain.com/v1/models with the key lists them).
+    models: [
+      { id: 'humain-m3', label: 'HUMAIN M3' },
+      { id: 'humain-m3-preview', label: 'HUMAIN M3 Preview' },
+    ],
+  },
 ] as const satisfies readonly AiProvider[]
 
 /** One entry in {@link AI_PROVIDERS}. */
@@ -62,15 +73,15 @@ export interface AiProvider {
   label: string
   /** Placeholder for the key field. */
   keyPlaceholder: string
-  /** Where to create a key: linked from the sheet. */
-  keysUrl: string
+  /** Where to create a key: linked from the sheet. Left out when the provider has no public page for it. */
+  keysUrl?: string
   /** OpenAI-compatible endpoint, for providers without their own AI SDK package. */
   baseURL?: string
   /** Models the sheet offers, flagship first. */
   models: readonly { id: string; label: string }[]
 }
 
-/** Id of a supported provider: `openai`, `zai`, `moonshot` or `deepseek`. */
+/** Id of a supported provider: `openai`, `zai`, `moonshot`, `deepseek` or `humain`. */
 export type AiProviderId = (typeof AI_PROVIDERS)[number]['id']
 
 /**

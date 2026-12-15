@@ -11,7 +11,7 @@ import {
 import { MAX_LINE_QUANTITY, useCartStore } from '@/lib/stores/cart'
 import { resolveVariant } from '@/lib/variants'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useWebTool } from '@webmcp-agents/react'
+import { useWebTool } from '@webmcp-agents/client/react'
 import { type BaseSyntheticEvent, useEffect, useMemo, useRef, useState } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
 
