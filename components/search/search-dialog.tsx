@@ -27,7 +27,7 @@ export function SearchDialog() {
         title="Search products"
         description="Type to search the catalog. Press Enter to see every match."
         showCloseButton={false}
-        className="top-[12vh] w-[min(640px,calc(100%-2rem))] max-w-none translate-y-0 gap-0 sm:max-w-none"
+        className="top-[12vh] w-[min(640px,calc(100%-2rem-var(--chat-left)-var(--chat-right)))] max-w-none translate-y-0 gap-0 sm:max-w-none"
         // the hook filters the catalog; cmdk only handles the list's keyboard navigation
         commandProps={{ shouldFilter: false, label: 'Search products' }}
       >

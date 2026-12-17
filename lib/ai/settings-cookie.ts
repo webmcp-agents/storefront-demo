@@ -10,6 +10,7 @@ import {
   isAiProviderId,
   MODEL_ID_PATTERN,
 } from './providers'
+import { getVoiceProvider, VOICE_FEATURE_IDS } from './voice-providers'
 
 /**
  * The visitor's API keys, one per provider with the model chosen for it, plus which provider is active (the one the
@@ -22,7 +23,7 @@ import {
  */
 export const AI_SETTINGS_COOKIE = 'ai-settings'
 
-/** The active provider's settings: what the chat route builds its model from. */
+/** The active provider's settings: what the agent route builds the chat's model from. */
 export interface AiSettings {
   provider: AiProviderId
   model: string
@@ -30,12 +31,24 @@ export interface AiSettings {
   apiKey: string
 }
 
-/** Everything in the cookie: a model and key per saved provider, and the active one. */
+/** A voice feature's settings: what the agent route builds its realtime or transcription model from. */
+export interface VoiceSettings {
+  /** One of the feature's providers (`VOICE_FEATURES`). */
+  provider: string
+  model: string
+  /** The visitor's key, in plain text: server only. */
+  apiKey: string
+}
+
+/** Everything in the cookie: a model and key per saved provider, the active one, and each voice feature's settings. */
 export interface AiSettingsJar {
   /** The provider the chat uses; null when none is (always one of `providers`' keys otherwise). */
   active: AiProviderId | null
   /** A model and key per saved provider. */
   providers: Partial<Record<AiProviderId, { model: string; apiKey: string }>>
+  /** Voice mode and dictation, each with its own provider, model and key; absent when not set up. */
+  voice?: VoiceSettings
+  dictation?: VoiceSettings
 }
 
 /**
@@ -142,6 +155,10 @@ function open(sealed: string): string | null {
 /** A jar with nothing saved. A new object each call, so a caller that changes it can't leak into later requests. */
 const emptyJar = (): AiSettingsJar => ({ active: null, providers: {} })
 
+/** Whether the jar holds nothing at all: then the cookie is deleted. */
+export const isEmptyJar = (jar: AiSettingsJar): boolean =>
+  Object.keys(jar.providers).length === 0 && VOICE_FEATURE_IDS.every((f) => !jar[f])
+
 /**
  * Whether a decoded entry has a valid model id and a non-empty key no longer than {@link MAX_API_KEY_LENGTH}.
  *
@@ -186,7 +203,13 @@ function decode(raw: string | undefined): AiSettingsJar {
       isAiProviderId(value.active) && providers[value.active]
         ? value.active
         : null
-    return { active, providers }
+    const jar: AiSettingsJar = { active, providers }
+    for (const feature of VOICE_FEATURE_IDS) {
+      const entry = value[feature] as { provider?: unknown } | undefined
+      if (validEntry(entry) && getVoiceProvider(feature, entry.provider))
+        jar[feature] = { provider: entry.provider as string, model: entry.model, apiKey: entry.apiKey }
+    }
+    return jar
   } catch {
     return emptyJar()
   }
@@ -211,7 +234,7 @@ export async function readAiSettingsJar(): Promise<AiSettingsJar> {
 }
 
 /**
- * Writes the jar; with no providers left the cookie is deleted instead.
+ * Writes the jar; with nothing left in it the cookie is deleted instead.
  *
  * @param jar - What to save, sealed with {@link seal}.
  * @throws {Error} when called while a server component renders: Next.js only lets route handlers and server actions
@@ -220,21 +243,10 @@ export async function readAiSettingsJar(): Promise<AiSettingsJar> {
  */
 export async function writeAiSettingsJar(jar: AiSettingsJar): Promise<void> {
   const store = await cookies()
-  if (Object.keys(jar.providers).length === 0) {
+  if (isEmptyJar(jar)) {
     store.set(AI_SETTINGS_COOKIE, '', { ...options, maxAge: 0 })
     return
   }
   store.set(AI_SETTINGS_COOKIE, seal(JSON.stringify(jar)), options)
 }
 
-/**
- * The active provider's settings, or null when none is active.
- *
- * @returns What `modelFromSettings` builds the chat's model from.
- * @remarks Server only: uses `cookies()` from next/headers.
- */
-export async function readAiSettings(): Promise<AiSettings | null> {
-  const jar = await readAiSettingsJar()
-  const entry = jar.active ? jar.providers[jar.active] : undefined
-  return jar.active && entry ? { provider: jar.active, ...entry } : null
-}

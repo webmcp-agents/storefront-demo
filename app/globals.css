@@ -370,6 +370,13 @@ input[type="number"] {
   navigation: auto;
 }
 
+/* The room the docked chat takes (@webmcp-agents/client sets --wa-chat-inset-left|right on <html> while docked, live
+   while it is resized; unset when closed or a bottom sheet): dialogs center in the page that is left beside it. */
+:root {
+  --chat-left: var(--wa-chat-inset-left, 0px);
+  --chat-right: var(--wa-chat-inset-right, 0px);
+}
+
 /* A reload with the docked chat open (lib/chat-restore.ts): the page is docked before the first paint, this holds the
    panel's place until <AgentChat> mounts, and the panel appears in place instead of sliding in. Colours match the
    panel's own in @webmcp-agents/client/chat.css. */

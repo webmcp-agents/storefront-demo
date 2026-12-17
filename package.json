@@ -14,6 +14,7 @@
   },
   "dependencies": {
     "@ai-sdk/deepseek": "^3.0.86",
+    "@ai-sdk/elevenlabs": "^3.0.99",
     "@ai-sdk/openai": "^4.0.115",
     "@ai-sdk/openai-compatible": "^3.0.92",
     "@hookform/resolvers": "^7.0.6",

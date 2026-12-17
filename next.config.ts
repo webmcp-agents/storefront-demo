@@ -20,7 +20,7 @@ const nextConfig: NextConfig = {
   cacheComponents: !forCloudflare,
   partialPrefetching: !forCloudflare,
   turbopack: {
-    // The chat handler lazy-loads whichever AI SDK provider WEB_AGENTS_MODEL names. We install OpenAI's and DeepSeek's (visitors can pick them in AI settings),
+    // The chat handler lazy-loads whichever AI SDK provider WEB_AGENTS_MODEL names. We install OpenAI's and DeepSeek's (visitors can pick them in AI settings) and ElevenLabs' (dictation),
     // so the others resolve to a stub that explains how to install them.
     resolveAlias: Object.fromEntries(
       [
@@ -30,7 +30,6 @@ const nextConfig: NextConfig = {
         '@ai-sdk/xai',
         '@ai-sdk/groq',
         '@ai-sdk/deepgram',
-        '@ai-sdk/elevenlabs',
         '@openrouter/ai-sdk-provider',
       ]
         .map((name) => [name, './lib/stubs/ai-provider.ts'])

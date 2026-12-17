@@ -1,9 +1,15 @@
 import { createDeepSeek } from '@ai-sdk/deepseek'
+import { createElevenLabs } from '@ai-sdk/elevenlabs'
 import { createOpenAI } from '@ai-sdk/openai'
 import { createOpenAICompatible } from '@ai-sdk/openai-compatible'
-import type { AgentServerOptions, LanguageModelInstance } from '@webmcp-agents/server'
+import type {
+  AgentServerOptions,
+  LanguageModelInstance,
+  RealtimeModelSource,
+  TranscriptionModelInstance,
+} from '@webmcp-agents/server'
 import { getAiProvider, type AiProviderId } from './providers'
-import type { AiSettings } from './settings-cookie'
+import type { AiSettings, VoiceSettings } from './settings-cookie'
 
 /**
  * The model for a visitor's own settings. Z.ai and Moonshot speak the OpenAI chat API at their own base URL. HUMAIN
@@ -53,4 +59,28 @@ export function serverModelsFromSettings(settings: AiSettings): Pick<AgentServer
     }
   }
   return { models: { default: modelFromSettings({ ...settings, provider: settings.provider }) } }
+}
+
+/**
+ * Voice mode on the visitor's own key: the realtime factory the server mints a session credential with.
+ *
+ * @param settings - The `voice` settings from the cookie.
+ * @returns A `RealtimeModelSource` for `voice.realtime.model`.
+ * @remarks Server only: the key must never reach the browser (the browser gets a short-lived session credential).
+ */
+export function realtimeFromSettings({ model, apiKey }: VoiceSettings): RealtimeModelSource {
+  return { realtime: createOpenAI({ apiKey }).experimental_realtime, model, provider: 'openai' }
+}
+
+/**
+ * Dictation on the visitor's own key: the transcription model each spoken phrase goes to.
+ *
+ * @param settings - The `dictation` settings from the cookie.
+ * @returns A transcription model for `voice.transcription.model`.
+ * @remarks Server only: the key must never reach the browser.
+ */
+export function transcriptionFromSettings({ provider, model, apiKey }: VoiceSettings): TranscriptionModelInstance {
+  return provider === 'elevenlabs'
+    ? createElevenLabs({ apiKey }).transcription(model)
+    : createOpenAI({ apiKey }).transcription(model)
 }

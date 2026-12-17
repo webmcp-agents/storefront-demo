@@ -1,3 +1,5 @@
+import type { SavedVoiceFeature } from './voice-providers'
+
 /**
  * The AI providers a visitor can bring their own key for. Shared by the settings sheet (labels, model lists) and the
  * chat route (which provider to build). Nothing secret lives here.
@@ -124,6 +126,10 @@ export interface AiSettingsStatus {
   model?: string
   keyHint?: string
   saved: Partial<Record<AiProviderId, SavedAiProvider>>
+  /** Voice mode's provider, model and key hint, when the visitor saved one. */
+  voice?: SavedVoiceFeature
+  /** Dictation's provider, model and key hint, when the visitor saved one. */
+  dictation?: SavedVoiceFeature
 }
 
 /** The status before anything is saved. */

@@ -1,5 +1,5 @@
-import { serverModelsFromSettings } from '@/lib/ai/model'
-import { readAiSettings } from '@/lib/ai/settings-cookie'
+import { realtimeFromSettings, serverModelsFromSettings, transcriptionFromSettings } from '@/lib/ai/model'
+import { type AiSettingsJar, isEmptyJar, readAiSettingsJar } from '@/lib/ai/settings-cookie'
 import { perVisitorLimit } from '@/lib/ai/voice-guard'
 import { agents } from '@/webmcp-agents/agents/shopper'
 import { skills } from '@/webmcp-agents/skills'
@@ -46,7 +46,7 @@ const shared = {
       // would spell Arabic speech out in Latin letters).
       sessionConfig: {
         turnDetection: { type: 'semantic-vad' },
-        inputAudioTranscription: { model: 'gpt-4o-mini-transcribe' },
+        inputAudioTranscription: { model: 'gpt-4o-transcribe' },
       },
     },
   },
@@ -57,14 +57,31 @@ const shared = {
 const server = createWebMCPAgentServer(shared)
 
 /**
- * The visitor's own provider, model and key (the httpOnly `ai-settings` cookie, set from the header's AI settings
- * sheet) win over the server's: a server is built per request with that model, under the same name ("default") so
- * the page's chat needs no change when the setting does.
+ * The voice options with the visitor's own voice mode and dictation models in place of the server's: a feature the
+ * visitor set up runs on their key (and so shows in the chat, through the manifest), the others stay the server's.
+ */
+function voiceFromSettings(jar: AiSettingsJar): AgentServerOptions['voice'] {
+  return {
+    ...shared.voice,
+    ...(jar.voice && { realtime: { ...shared.voice.realtime, model: realtimeFromSettings(jar.voice) } }),
+    ...(jar.dictation && { transcription: { ...shared.voice.transcription, model: transcriptionFromSettings(jar.dictation) } }),
+  }
+}
+
+/**
+ * The visitor's own settings (the httpOnly `ai-settings` cookie, set from the header's AI settings sheet) win over
+ * the server's: a server is built per request with their chat model (under the same name, "default", so the page's
+ * chat needs no change when the setting does), their voice mode and their dictation, each only when they set it up.
  */
 async function handler(req: Request): Promise<Response> {
-  const settings = await readAiSettings()
-  if (!settings) return server.fetch(req)
-  return createWebMCPAgentServer({ ...shared, ...serverModelsFromSettings(settings) }).fetch(req)
+  const jar = await readAiSettingsJar()
+  if (isEmptyJar(jar)) return server.fetch(req)
+  const chat = jar.active ? jar.providers[jar.active] : undefined
+  return createWebMCPAgentServer({
+    ...shared,
+    ...(jar.active && chat && serverModelsFromSettings({ provider: jar.active, ...chat })),
+    voice: voiceFromSettings(jar),
+  }).fetch(req)
 }
 
 export const GET = handler
