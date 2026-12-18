@@ -47,13 +47,12 @@ The agent side of this demo is [webmcp-agents](https://github.com/webmcp-agents/
 
 | Package | What this demo uses it for |
 | --- | --- |
-| [`@webmcp-agents/core`](https://github.com/webmcp-agents/webmcp-agents/tree/main/packages/core) | `defineWebTool` and `WebToolError` for every store tool. It also provides the on-screen agent cursor, the field replay, and the confirmation that waits for your click before `place_order` runs. |
-| [`@webmcp-agents/react`](https://github.com/webmcp-agents/webmcp-agents/tree/main/packages/react) | `WebAgentsProvider` turns tools on per page. `useWebTool` binds a tool to a component's state, as `add_to_cart` and `place_order` do. |
-| [`@webmcp-agents/chat`](https://github.com/webmcp-agents/webmcp-agents/tree/main/packages/chat) | `defineWebAgent` for the shopper and orders agents, the `AgentChat` widget, and `createChatHandler`, which serves `/api/chat` on the AI SDK. |
-| [`@webmcp-agents/tools`](https://github.com/webmcp-agents/webmcp-agents/tree/main/packages/tools) | Ready-made tools: `get_time`, `get_location`, `get_page`, `go_to`, `go_back`, `scroll_to` and `set_theme`. |
+| [`@webmcp-agents/core`](https://github.com/webmcp-agents/webmcp-agents/tree/main/packages/core) | `defineWebTool`, `WebToolError` and `locate` for every store tool, and `defineWebAgent` for the shopper and orders agents. It also provides the on-screen agent cursor, the field replay, and the confirmation that waits for your click before `place_order` runs. |
+| [`@webmcp-agents/client`](https://github.com/webmcp-agents/webmcp-agents/tree/main/packages/client) | The browser side: `WebAgentsProvider` and `useWebTool` (`/react`), the `AgentChat` widget with its UI catalog and DGA theme (`/chat`, `/ui`, `/themes/dga`), and the ready-made tools `get_time`, `get_location`, `get_page`, `go_to`, `go_back`, `scroll_to` and `set_theme` (`/tools`). |
+| [`@webmcp-agents/server`](https://github.com/webmcp-agents/webmcp-agents/tree/main/packages/server) | `createWebMCPAgentServer`, which serves the chat, dictation, read-aloud and voice mode from one route, `/api/agents`, and `defineSkill` for the shop's skills. |
 
 ```bash
-bun add @webmcp-agents/core @webmcp-agents/react @webmcp-agents/chat @webmcp-agents/tools
+bun add @webmcp-agents/core @webmcp-agents/client @webmcp-agents/server
 ```
 
 ## How it works
@@ -63,11 +62,11 @@ bun add @webmcp-agents/core @webmcp-agents/react @webmcp-agents/chat @webmcp-age
   only while it's mounted, so the agent can only do what the current page allows.
 - **Agents pick from those tools.** [`shopper`](webmcp-agents/agents/shopper.ts) browses, filters and manages the cart.
   It hands questions about past orders to [`orders`](webmcp-agents/agents/orders.ts).
-- **The model runs on the server, the tools run in the browser.** [`app/api/chat`](app/api/chat/route.ts) runs one model
-  step per request with `@webmcp-agents/chat`. Tool calls go back to the page, run there, and their results go into the
+- **The model runs on the server, the tools run in the browser.** [`app/api/agents`](app/api/agents/[[...path]]/route.ts) runs one model
+  step per request with `@webmcp-agents/server`. Tool calls go back to the page, run there, and their results go into the
   next step.
 - **Bring your own key.** The key icon in the header opens AI settings, where a visitor can use their own OpenAI,
-  DeepSeek, Z.ai or Moonshot key. The key is kept in an encrypted, httpOnly cookie that page scripts can't read. Without
+  DeepSeek, Z.ai, Moonshot or HUMAIN key. The key is kept in an encrypted, httpOnly cookie that page scripts can't read. Without
   one, the server's own key and model are used.
 - **Static data.** Products, orders and the signed-in user are fixtures in [`lib/data`](lib/data). There's no database.
   The cart and placed orders persist in `localStorage`.
@@ -95,6 +94,7 @@ Fill in `.env.local`. All variables are server-only: never give them a `NEXT_PUB
 | `WEB_AGENTS_MODEL` | yes | The server's default model as `provider/model`, e.g. `openai/gpt-5.5` or `deepseek/deepseek-v4-pro`. |
 | `OPENAI_API_KEY` | for `openai/…` | Key for the provider `WEB_AGENTS_MODEL` names. |
 | `DEEPSEEK_API_KEY` | for `deepseek/…` | As above, for DeepSeek. |
+| `WEB_AGENTS_SESSION_SECRET` | in production | 32+ characters that sign the agent server's session cookie, the same on every instance. Without it the server refuses to start in production; in development it uses a random key per process. |
 | `AI_SETTINGS_SECRET` | yes | 32+ characters that encrypt visitors' keys in the AI settings cookie. Generate one with `openssl rand -base64 48`. Changing it clears every visitor's saved key. |
 
 OpenAI and DeepSeek are installed. Other AI SDK providers (`@ai-sdk/anthropic`, `@ai-sdk/google`, …) resolve to
@@ -113,7 +113,7 @@ bun run start      # serve the production build on Node.js
 
 ```
 app/                     Routes: home, shop, product/[slug], cart, checkout, orders, orders/[id]
-  api/chat/              The assistant's model endpoint
+  api/agents/            The agent server: chat, dictation, read-aloud and voice mode
   api/ai-settings/       Saves or clears a visitor's provider, model and key (encrypted cookie)
   providers.tsx          Client providers: WebMCP tools, tooltips, the shopper chat
 components/
@@ -154,6 +154,7 @@ the repo: [`wrangler.jsonc`](wrangler.jsonc), [`open-next.config.ts`](open-next.
    ```bash
    bunx wrangler secret put OPENAI_API_KEY
    bunx wrangler secret put AI_SETTINGS_SECRET
+   bunx wrangler secret put WEB_AGENTS_SESSION_SECRET
    ```
 
 3. **Preview the Worker locally**, in the real Workers runtime (http://localhost:8787):

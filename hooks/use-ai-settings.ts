@@ -25,7 +25,7 @@ const DEFAULT_PROVIDER: AiProviderId = 'openai'
  * @returns The settings status after the change.
  * @throws {Error} with the server's message (or `fallback`) when the request fails or the response isn't a status.
  */
-async function requestAiSettings(init: RequestInit, query: string, fallback: string): Promise<AiSettingsStatus> {
+export async function requestAiSettings(init: RequestInit, query: string, fallback: string): Promise<AiSettingsStatus> {
   const res = await fetch(`/api/ai-settings${query}`, init)
   const body = (await res.json().catch(() => null)) as (AiSettingsStatus & { error?: string }) | null
   if (!res.ok || !body) throw new Error(body?.error ?? fallback)

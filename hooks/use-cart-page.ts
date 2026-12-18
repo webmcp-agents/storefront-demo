@@ -6,7 +6,7 @@ import { formatPrice, formatVariant, getProduct } from '@/lib/queries'
 import { MAX_LINE_QUANTITY, cartTotals, lineKey, useCartStore } from '@/lib/stores/cart'
 import { useHasHydrated } from '@/lib/stores/persist'
 import { WebToolError } from '@webmcp-agents/core'
-import { useWebTool } from '@webmcp-agents/react'
+import { useWebTool } from '@webmcp-agents/client/react'
 import { useState } from 'react'
 import { z } from 'zod'
 

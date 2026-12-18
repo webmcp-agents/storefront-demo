@@ -8,8 +8,8 @@ const forCloudflare = process.env.CLOUDFLARE_BUILD === "1";
 const nextConfig: NextConfig = {
   /* config options here */
   experimental: {
-    // @webmcp-agents/* are `link:`ed to the local monorepo (bun link in each package): let Turbopack follow the
-    // symlinks there, and to the packages' own dependencies in its node_modules. Rebuild dist with
+    // @webmcp-agents/* install from npm; when they are `bun link`ed to the local monorepo instead, let Turbopack
+    // follow the symlinks there, and to the packages' own dependencies in its node_modules. Rebuild dist with
     // `pnpm --filter "./packages/*" dev` in the monorepo to see library changes.
     turbopackAdditionalRoots: {
       webmcpAgents: { path: '../../webmcp-agent-cursor' },
@@ -20,7 +20,7 @@ const nextConfig: NextConfig = {
   cacheComponents: !forCloudflare,
   partialPrefetching: !forCloudflare,
   turbopack: {
-    // The chat handler lazy-loads whichever AI SDK provider WEB_AGENTS_MODEL names. We install OpenAI's and DeepSeek's (visitors can pick them in AI settings),
+    // The chat handler lazy-loads whichever AI SDK provider WEB_AGENTS_MODEL names. We install OpenAI's and DeepSeek's (visitors can pick them in AI settings) and ElevenLabs' (dictation),
     // so the others resolve to a stub that explains how to install them.
     resolveAlias: Object.fromEntries(
       [
@@ -28,8 +28,21 @@ const nextConfig: NextConfig = {
         '@ai-sdk/google',
         '@ai-sdk/mistral',
         '@ai-sdk/xai',
+        '@ai-sdk/groq',
+        '@ai-sdk/deepgram',
         '@openrouter/ai-sdk-provider',
-      ].map((name) => [name, './lib/stubs/ai-provider.ts']),
+      ]
+        .map((name) => [name, './lib/stubs/ai-provider.ts'])
+        .concat(
+          // The agent server's optional telemetry peers: loaded only with its `telemetry` option, which this app
+          // leaves off.
+          [
+            '@ai-sdk/otel',
+            '@opentelemetry/sdk-trace',
+            '@opentelemetry/exporter-trace-otlp-proto',
+            '@opentelemetry/exporter-trace-otlp-grpc',
+          ].map((name) => [name, './lib/stubs/otel-peer.ts']),
+        ),
     ),
     rules: {
       "*.css": {

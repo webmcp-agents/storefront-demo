@@ -7,7 +7,7 @@
  * marks `<html>` with `data-wa-chat-restoring`, which paints a placeholder where the panel goes (see globals.css) and
  * turns off the panel's entrance animation. {@link endChatRestore} removes the mark once the real panel is on screen.
  *
- * The keys, default width and clamping mirror `@webmcp-agents/chat` (AgentChat's `useOpen`, dock.tsx's `useDock`).
+ * The keys, default width and clamping mirror `@webmcp-agents/client/chat` (AgentChat's `useOpen`, dock.tsx's `useDock`).
  */
 
 /** AgentChat's open-state key, for the default `storageKey` ("web-agents:chat"). */

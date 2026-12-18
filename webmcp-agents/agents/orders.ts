@@ -1,6 +1,6 @@
-import { defineWebAgent } from '@webmcp-agents/chat/agent'
+import { defineWebAgent } from '@webmcp-agents/core/agent'
 
-// Plain data: no DOM, no secrets. The page and /api/chat both import this file, so tools are named by id.
+// Plain data: no DOM, no secrets. The page and /api/agents both import this file, so tools are named by id.
 /**
  * The orders sub-agent: answers questions about past orders, opens an order's page, and reorders. The shopper agent
  * hands it every question about past orders.

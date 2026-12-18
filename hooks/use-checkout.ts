@@ -8,7 +8,7 @@ import { useOrdersStore } from '@/lib/stores/orders'
 import { useHasHydrated } from '@/lib/stores/persist'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { WebToolError } from '@webmcp-agents/core'
-import { useWebTool } from '@webmcp-agents/react'
+import { useWebTool } from '@webmcp-agents/client/react'
 import { type HTMLInputTypeAttribute, useState } from 'react'
 import { useForm } from 'react-hook-form'
 

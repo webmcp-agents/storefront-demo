@@ -6,24 +6,37 @@ import { ShopperChat } from '@/components/layout/shopper-chat'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import { useAiSettingsStore } from '@/lib/stores/ai-settings'
 import { useRehydrateStores } from '@/lib/stores/hydration'
-import { WebAgentsProvider } from '@webmcp-agents/react'
-import type { ReactNode } from 'react'
+import { WebAgentsProvider } from '@webmcp-agents/client/react'
+import { useSyncExternalStore, type ReactNode } from 'react'
+
+const noSubscribe = () => () => {}
+
+/** False on the server and during hydration, true once the page is running in the browser. */
+const useInBrowser = () =>
+  useSyncExternalStore(
+    noSubscribe,
+    () => true,
+    () => false,
+  )
 
 export function Providers({ children }: { children: ReactNode }) {
   // open_product navigates with the App Router when no link to the product is on screen: no page load
   useRouterNavigate()
   // The cart and placed orders live in localStorage: read them once, after the first render, so hydration matches.
   useRehydrateStores()
-  // A saved or removed API key (AI settings in the header) remounts the chat with a fresh adapter, which checks
-  // /api/chat again and picks up the new provider. The conversation and open state survive in sessionStorage.
+  // A saved or removed API key (AI settings in the header) remounts the chat; /api/agents reads the new provider from
+  // the settings cookie on the next request. The conversation and open state survive in sessionStorage.
   const revision = useAiSettingsStore((s) => s.revision)
+  // The chat is browser-only: it makes a random conversation id while it renders (crypto.randomUUID), which Cache
+  // Components refuses in the server prerender. chatRestoreScript holds a reloaded open chat's place until it mounts.
+  const inBrowser = useInBrowser()
   return (
     <WebAgentsProvider tools={webMCPTools}>
       {/* instant, like the title attributes the tooltips replaced */}
       <TooltipProvider delayDuration={0} skipDelayDuration={0}>
         {children}
       </TooltipProvider>
-      <ShopperChat key={revision} />
+      {inBrowser && <ShopperChat key={revision} />}
     </WebAgentsProvider>
   )
 }
