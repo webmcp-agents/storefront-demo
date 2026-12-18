@@ -32,17 +32,7 @@ const nextConfig: NextConfig = {
         '@ai-sdk/deepgram',
         '@openrouter/ai-sdk-provider',
       ]
-        .map((name) => [name, './lib/stubs/ai-provider.ts'])
-        .concat(
-          // The agent server's optional telemetry peers: loaded only with its `telemetry` option, which this app
-          // leaves off.
-          [
-            '@ai-sdk/otel',
-            '@opentelemetry/sdk-trace',
-            '@opentelemetry/exporter-trace-otlp-proto',
-            '@opentelemetry/exporter-trace-otlp-grpc',
-          ].map((name) => [name, './lib/stubs/otel-peer.ts']),
-        ),
+        .map((name) => [name, './lib/stubs/ai-provider.ts']),
     ),
     rules: {
       "*.css": {
