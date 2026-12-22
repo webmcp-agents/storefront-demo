@@ -20,10 +20,6 @@
     ],
     "paths": {
       "@/*": ["./*"],
-      "@opentelemetry/api": ["./lib/stubs/otel-peer.ts"],
-      "@ai-sdk/otel": ["./lib/stubs/otel-peer.ts"],
-      "@opentelemetry/sdk-trace": ["./lib/stubs/otel-peer.ts"],
-      "@opentelemetry/exporter-trace-otlp-proto": ["./lib/stubs/otel-peer.ts"],
       "@opentelemetry/exporter-trace-otlp-grpc": ["./lib/stubs/otel-peer.ts"]
     }
   },

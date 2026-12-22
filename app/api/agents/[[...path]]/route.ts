@@ -1,6 +1,7 @@
 import { realtimeFromSettings, serverModelsFromSettings, transcriptionFromSettings } from '@/lib/ai/model'
 import { type AiSettingsJar, isEmptyJar, readAiSettingsJar } from '@/lib/ai/settings-cookie'
 import { perVisitorLimit } from '@/lib/ai/voice-guard'
+import { telemetry } from '@/lib/observability'
 import { agents } from '@/webmcp-agents/agents/shopper'
 import { skills } from '@/webmcp-agents/skills'
 import { createWebMCPAgentServer, type AgentServerOptions, type BeforeFeature } from '@webmcp-agents/server'
@@ -50,6 +51,8 @@ const shared = {
       },
     },
   },
+  // Traces to LangWatch, off without LANGWATCH_API_KEY; also serves the page's spans at /api/agents/telemetry.
+  telemetry,
   before: (req, { feature }) => voiceCaps[feature]?.(req),
 } satisfies AgentServerOptions
 

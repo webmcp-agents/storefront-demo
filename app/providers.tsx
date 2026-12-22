@@ -7,6 +7,7 @@ import { TooltipProvider } from '@/components/ui/tooltip'
 import { useAiSettingsStore } from '@/lib/stores/ai-settings'
 import { useRehydrateStores } from '@/lib/stores/hydration'
 import { WebAgentsProvider } from '@webmcp-agents/client/react'
+import { ObserveAgents } from '@webmcp-agents/client/telemetry'
 import { useSyncExternalStore, type ReactNode } from 'react'
 
 const noSubscribe = () => () => {}
@@ -32,6 +33,11 @@ export function Providers({ children }: { children: ReactNode }) {
   const inBrowser = useInBrowser()
   return (
     <WebAgentsProvider tools={webMCPTools}>
+      {/* the page's runs and tool calls become spans, sent to the agent server's /telemetry (a no-op when it has none) */}
+      <ObserveAgents
+        recordInputs={process.env.NODE_ENV === 'development'}
+        recordOutputs={process.env.NODE_ENV === 'development'}
+      />
       {/* instant, like the title attributes the tooltips replaced */}
       <TooltipProvider delayDuration={0} skipDelayDuration={0}>
         {children}
