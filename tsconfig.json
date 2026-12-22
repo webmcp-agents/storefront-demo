@@ -20,6 +20,7 @@
     ],
     "paths": {
       "@/*": ["./*"],
+      "@opentelemetry/api": ["./node_modules/@opentelemetry/api/dist/index.mjs"],
       "@opentelemetry/exporter-trace-otlp-grpc": ["./lib/stubs/otel-peer.ts"]
     }
   },
